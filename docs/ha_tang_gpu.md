@@ -5,7 +5,7 @@ sidebar_label: 'Hạ tầng GPU'
 
 # Hạ tầng: GPU, Cluster và Debugging
 
-Bạn đã biết mọi thứ về kiến trúc mô hình, dữ liệu và huấn luyện. Bây giờ hãy đến với thành phần then chốt nhưng thường bị đánh giá thấp: **hạ tầng** (infrastructure). Dù bạn tập trung vào framework, kiến trúc hay curation dữ liệu, việc hiểu cơ bản về hạ tầng giúp bạn **xác định bottleneck** (điểm nghẽn), tối ưu chiến lược parallelism, và debug các vấn đề throughput.
+Bạn đã biết mọi thứ về kiến trúc mô hình, dữ liệu và huấn luyện. Bây giờ hãy đến với thành phần then chốt nhưng thường bị đánh giá thấp: **hạ tầng**. Dù bạn tập trung vào framework, kiến trúc hay curation dữ liệu, việc hiểu cơ bản về hạ tầng giúp bạn **xác định bottleneck**, tối ưu chiến lược parallelism, và debug các vấn đề throughput.
 
 Hầu hết mọi người khi huấn luyện mô hình đều rất quan tâm đến kiến trúc và dữ liệu, nhưng ít người hiểu chi tiết hạ tầng. SmolLM3 được huấn luyện trên **384 GPU H100** trong gần một tháng, xử lý tổng cộng **11 nghìn tỷ token** — và đây *không phải* một hành trình suôn sẻ! Trong thời gian đó, đội ngũ phải đối mặt với lỗi node, vấn đề storage, và khởi động lại nhiều lần.
 
@@ -13,7 +13,7 @@ Hầu hết mọi người khi huấn luyện mô hình đều rất quan tâm �
 
 ## Bên trong GPU: Kiến trúc Nội bộ
 
-GPU về cơ bản là bộ xử lý **song song quy mô lớn** (massively parallel processor), được tối ưu cho **throughput** (thông lượng) hơn **latency** (độ trễ). Không giống CPU vốn xuất sắc trong việc thực thi nhanh một vài luồng lệnh phức tạp, GPU đạt hiệu suất bằng cách thực thi hàng nghìn phép toán đơn giản đồng thời.
+GPU về cơ bản là bộ xử lý **song song quy mô lớn** (massively parallel processor), được tối ưu cho **throughput** hơn **latency**. Không giống CPU vốn xuất sắc trong việc thực thi nhanh một vài luồng lệnh phức tạp, GPU đạt hiệu suất bằng cách thực thi hàng nghìn phép toán đơn giản đồng thời.
 
 Ở mức cao nhất, GPU thực hiện hai nhiệm vụ thiết yếu:
 
@@ -23,7 +23,7 @@ GPU về cơ bản là bộ xử lý **song song quy mô lớn** (massively para
 ### Đơn vị Tính toán và FLOPs
 
 > [!NOTE]
-> **TL;DR:** GPU đo hiệu suất bằng **FLOPs** (floating-point operations per second — phép toán dấu phẩy động mỗi giây). GPU hiện đại như H100 cho throughput cao hơn đáng kể ở precision thấp hơn: **990 TFLOPs ở BF16** so với **67 TFLOPs ở FP32**. Tuy nhiên, hiệu suất thực tế đạt 70–77% peak lý thuyết do bottleneck bộ nhớ. Training SOTA đạt 20–41% hiệu suất end-to-end, còn gọi là **MFU** (Model FLOPs Utilization — Tỷ lệ sử dụng FLOPs mô hình).
+> **TL;DR:** GPU đo hiệu suất bằng **FLOPs** (số phép toán dấu phẩy động mỗi giây). GPU hiện đại như H100 cho throughput cao hơn đáng kể ở precision thấp hơn: **990 TFLOPs ở BF16** so với **67 TFLOPs ở FP32**. Tuy nhiên, hiệu suất thực tế đạt 70–77% peak lý thuyết do bottleneck bộ nhớ. Training SOTA đạt 20–41% hiệu suất end-to-end, còn gọi là **MFU** (Model FLOPs Utilization).
 
 **FLOP** (Floating-Point Operation) là một phép toán số học đơn lẻ, ví dụ `a + b`. GPU hiện đại có thể thực thi hàng nghìn tỷ phép này mỗi giây (TFLOPs).
 
@@ -260,7 +260,7 @@ Kết quả: Cần **375–400 H100s** → đội ngũ bảo đảm **384 GPU**.
 
 ### Amdahl's Law: Thêm GPU Không Phải Lúc Nào Cũng Tốt
 
-**Amdahl's law** (Định luật Amdahl) nói rằng speedup từ parallelization bị giới hạn bởi phần serial (không thể song song hóa) của workload:
+**Amdahl's law** nói rằng speedup từ parallelization bị giới hạn bởi phần serial (không thể song song hóa) của workload:
 
 $$S_{\text{max}} = \frac{1}{(1-p) + \frac{p}{N}}$$
 

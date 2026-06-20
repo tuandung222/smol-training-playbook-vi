@@ -11,7 +11,7 @@ Chúng ta bắt đầu hành trình này với một câu hỏi đơn giản: **
 
 ### Những gì đã được trình bày
 
-Chúng ta bắt đầu bằng cách trình bày **Training Compass** (La bàn huấn luyện) — một framework để quyết định liệu có nên huấn luyện hay không — sau đó cho thấy cách biến mục tiêu thành các quyết định kiến trúc cụ thể. Bạn đã thấy cách:
+Chúng ta bắt đầu bằng cách trình bày **Training Compass** — một framework để quyết định liệu có nên huấn luyện hay không — sau đó cho thấy cách biến mục tiêu thành các quyết định kiến trúc cụ thể. Bạn đã thấy cách:
 
 - **Thiết lập ablation pipeline** đáng tin cậy, test thay đổi từng cái một, và scale từ thí nghiệm vài tỷ token lên chạy multi-trillion token
 - **Ghi nhận các thách thức hạ tầng** xuất hiện ở quy mô lớn (sụp throughput, bottleneck dataloader, bug tinh vi) và cách monitoring + derisking có hệ thống giúp bắt chúng sớm
@@ -35,7 +35,6 @@ Hướng dẫn này bao gồm những nền tảng của LLM training hiện đ�
 - **Theo dõi nghiên cứu mới**: Paper về các SOTA model gần đây cho thấy hướng đi của lĩnh vực.
 
 > *Bây giờ hãy đi train thứ gì đó. Và khi loss spike bí ẩn lúc 2 giờ sáng, hãy nhớ: Mọi model vĩ đại đều có những câu chuyện debugging đằng sau. Chúc lực lượng open source và open science luôn ở bên bạn!*
-
 ## Lời cảm ơn (Acknowledgments)
 
 Cảm ơn [Guilherme](https://huggingface.co/guipenedo), [Hugo](https://huggingface.co/hlarcher), và [Mario](https://huggingface.co/mariolr) vì những phản hồi quý giá, và [Abubakar](https://huggingface.co/abidlabs) vì sự giúp đỡ với các tính năng Trackio.
@@ -94,6 +93,7 @@ Dưới đây là danh sách curated các paper, sách và blog post đã truy�
 
 - [InstructGPT](https://huggingface.co/papers/2203.02155) — Paper nền tảng của OpenAI biến base model thành assistant hữu ích. Tiền thân của ChatGPT và một bước quan trọng trên con đường nhân loại tiến lên thang Kardashev.
 - [Llama 2](https://huggingface.co/papers/2307.09288) & [Llama 3](https://huggingface.co/papers/2407.21783) — Tech report cực kỳ chi tiết từ Meta về training Llama models. Chứa nhiều insight về human data collection, cho cả human preferences và model evaluation.
+
 - Secrets of RLHF in LLMs, [Part I](https://huggingface.co/papers/2307.04964) & [Part II](https://huggingface.co/papers/2401.06080) — Nhiều chi tiết về RLHF, đặc biệt cách train reward model mạnh.
 - [Direct Preference Optimization (DPO)](https://huggingface.co/papers/2305.18290) — Paper đột phá 2023 thuyết phục mọi người ngừng làm RL với LLMs.
 - [DeepSeek-R1](https://huggingface.co/papers/2501.12948) — Paper đột phá 2025 thuyết phục mọi người bắt đầu làm RL với LLMs.
@@ -158,7 +158,6 @@ Bản dịch tiếng Việt này được thực hiện bởi **[tuandung222](ht
 - **Bảo toàn toàn bộ** công thức LaTeX, code blocks, và citations
 - **Dịch tự nhiên, mạch lạc** — không dịch từng từ máy móc mà chuyển tải ý nghĩa và tinh thần của bản gốc
 - **Bổ sung diagram Mermaid** để trực quan hóa các quy trình phức tạp
-
 ### Nguồn gốc
 
 Bản gốc tiếng Anh: [The Smol Training Playbook](https://huggingfacetb-smol-training-playbook.hf.space/) — được phát triển bởi đội ngũ Hugging Face.

@@ -5,17 +5,17 @@ sidebar_label: 'Thiết kế Kiến trúc'
 
 # Thiết kế Kiến trúc Mô hình
 
-Bây giờ chúng ta đã có framework thí nghiệm, đã đến lúc đưa ra **những quyết định lớn** sẽ định nghĩa mô hình. Mỗi lựa chọn từ kích thước mô hình đến cơ chế attention đến tokenizer đều tạo ra ràng buộc và cơ hội ảnh hưởng đến quá trình huấn luyện và sử dụng mô hình.
+Bây giờ chúng ta đã có framework thí nghiệm, đã đến lúc đưa ra **những quyết định lớn** sẽ định hình mô hình. Mỗi lựa chọn, từ kích thước mô hình, cơ chế attention cho đến tokenizer, đều tạo ra những ràng buộc và cơ hội ảnh hưởng đến quá trình huấn luyện và sử dụng.
 
-Nhớ lại [la bàn huấn luyện](./la_ban_huan_luyen.md): Trước khi đưa ra bất kỳ lựa chọn kỹ thuật nào, chúng ta cần sự rõ ràng về *tại sao* và *cái gì*. Trả lời những câu hỏi này sớm giúp chúng ta quyết định cách cân bằng thời gian giữa công việc dữ liệu và kiến trúc.
+Nhớ lại [la bàn huấn luyện](./la_ban_huan_luyen.md): Trước khi đưa ra bất kỳ lựa chọn kỹ thuật nào, chúng ta cần sự rõ ràng về *tại sao* và *cái gì*. Trả lời sớm những câu hỏi này giúp chúng ta quyết định cách cân bằng thời gian giữa công việc dữ liệu và kiến trúc.
 
-Hãy dẫn bằng ví dụ — các mục tiêu hướng dẫn thiết kế SmolLM3:
-- ✅ Mô hình mạnh cho **ứng dụng on-device** (trên thiết bị)
+Hãy dẫn bằng ví dụ với các mục tiêu hướng dẫn thiết kế SmolLM3:
+- ✅ Mô hình mạnh cho **ứng dụng on-device**
 - ✅ Hiệu suất **đa ngôn ngữ** cạnh tranh
 - ✅ Khả năng **toán và lập trình** vững chắc
 - ✅ Xử lý **context dài** mạnh mẽ
 
-Điều này dẫn chúng tôi đến **mô hình dense 3B tham số**: đủ lớn cho khả năng mạnh mẽ nhưng đủ nhỏ để chạy thoải mái trên điện thoại. Chúng tôi chọn dense transformer thay vì Mixture of Experts (MoE — Hỗn hợp Chuyên gia) hay hybrid, do ràng buộc bộ nhớ thiết bị biên và dòng thời gian dự án (~3 tháng).
+Điều này dẫn chúng tôi đến **mô hình dense 3B tham số**: đủ lớn để có năng lực mạnh mẽ nhưng đủ nhỏ để chạy thoải mái trên điện thoại. Chúng tôi chọn dense transformer thay vì MoE hay hybrid do ràng buộc về bộ nhớ thiết bị và thời gian dự án (~3 tháng).
 
 ---
 
@@ -43,7 +43,7 @@ Nếu nhìn vào các mô hình gần đây như Qwen3, Gemma 3, hay DeepSeek-V3
 
 ## Attention (Cơ chế Chú ý)
 
-Một trong những lĩnh vực nghiên cứu tích cực nhất là cơ chế attention. Trong khi feedforward layer (lớp truyền thẳng) chiếm ưu thế compute trong pretraining, **attention trở thành nút thắt chính khi suy luận** (đặc biệt với context dài), nơi nó đẩy chi phí compute và yêu cầu bộ nhớ GPU lên cao.
+Một trong những lĩnh vực nghiên cứu tích cực nhất là cơ chế attention. Trong khi feedforward layer chiếm ưu thế compute khi pretraining, **attention trở thành nút thắt chính khi suy luận** — đặc biệt với context dài, nơi nó đẩy chi phí compute và yêu cầu bộ nhớ GPU lên cao.
 
 ### MHA vs MQA vs GQA vs MLA
 
@@ -298,7 +298,7 @@ QK-norm áp dụng layer normalization lên vector query và key trước khi t�
 
 ---
 
-## Going Sparse: MoE (Hỗn Hợp Chuyên Gia)
+## Going Sparse: MoE
 
 Trực giác: chúng ta không cần toàn bộ mô hình cho mỗi dự đoán token, tương tự cách não bộ kích hoạt các vùng khác nhau tùy nhiệm vụ.
 
@@ -365,7 +365,7 @@ Các biến thể đáng chú ý:
 
 ## Tokenizer
 
-Tokenizer (bộ phân tích từ vựng) — thành phần có lẽ **bị đánh giá thấp nhất** trong bất kỳ mô hình ngôn ngữ nào. Nó là "thông dịch viên" giữa ngôn ngữ con người và thế giới toán học mà mô hình sống trong.
+Tokenizer — thành phần có lẽ **bị đánh giá thấp nhất** trong bất kỳ mô hình ngôn ngữ nào. Nó là "thông dịch viên" giữa ngôn ngữ con người và thế giới toán học mà mô hình sống trong.
 
 ### Câu Hỏi Cơ Bản
 
@@ -388,7 +388,7 @@ Trước khi thiết kế tokenizer:
 
 Hai metric chính từ FineWeb2:
 
-- **Fertility** (Độ phì nhiêu): Số token trung bình cần để mã hóa một từ — **thấp hơn = tốt hơn**
+- **Fertility**: Số token trung bình cần để mã hóa một từ — **thấp hơn = tốt hơn**
 - **Proportion of Continued Words (PCW)**: Phần trăm từ bị chia thành nhiều phần — **thấp hơn = tốt hơn**
 
 ```python

@@ -3,22 +3,22 @@ sidebar_position: 10
 sidebar_label: "SFT: Tinh chỉnh có Giám sát"
 ---
 
-# SFT: Tinh chỉnh có Giám sát (Supervised Fine-Tuning)
+# SFT: Tinh chỉnh có Giám sát
 
 ## Tại sao (hầu hết) mọi pipeline post-training đều bắt đầu bằng SFT
 
-Nếu bạn dành thời gian trên X ngày nay, bạn có thể nghĩ Reinforcement Learning (RL — Học Tăng cường) là trò chơi duy nhất. Mỗi ngày mang đến những viết tắt mới, tinh chỉnh thuật toán, và tranh luận nảy lửa về việc liệu RL có thể khơi gợi khả năng mới hay không.
+Nếu bạn dành thời gian trên X dạo này, bạn có thể nghĩ Reinforcement Learning (RL) là trò chơi duy nhất. Mỗi ngày mang đến những viết tắt mới, tinh chỉnh thuật toán, và tranh luận nảy lửa về việc liệu RL có thể khơi gợi khả năng mới hay không.
 
 Như chúng ta sẽ thấy, RL thực sự hoạt động, nhưng đi kèm với nhiều đánh đổi thực tế.
 
 Một điều không thay đổi: **hầu hết mọi pipeline post-training hiệu quả vẫn bắt đầu bằng SFT.** Lý do rất đơn giản:
 
-- **Rẻ:** SFT yêu cầu compute khiêm tốn so với RL. Bạn thường có thể đạt được cải thiện đáng kể mà không cần đốt cháy núi silicon, và trong thời gian ngắn hơn nhiều so với RL.
-- **Ổn định:** Không giống RL — nổi tiếng nhạy cảm với thiết kế reward và hyperparameter — SFT "cứ chạy là được."
-- **Đúng baseline:** Một checkpoint SFT tốt thường mang lại phần lớn cải thiện bạn cần, và khiến các phương pháp sau như DPO hoặc RLHF hiệu quả hơn đáng kể.
+- **Rẻ:** SFT yêu cầu compute khiêm tốn so với RL. Bạn thường có thể đạt được cải thiện đáng kể mà không cần đốt cháy tài nguyên, và trong thời gian ngắn hơn nhiều so với RL.
+- **Ổn định:** Không giống RL — vốn nổi tiếng nhạy cảm với thiết kế reward và hyperparameter — SFT "cứ chạy là được."
+- **Đúng baseline:** Một checkpoint SFT tốt thường mang lại phần lớn cải thiện bạn cần. Nó giúp các phương pháp sau như DPO hoặc RLHF hiệu quả hơn đáng kể.
 
 > [!NOTE]
-> Ở frontier (biên giới nghiên cứu), lý do thông thường để bắt đầu với SFT không phải lúc nào cũng áp dụng. Không có mô hình mạnh hơn để distill, và annotation từ con người quá nhiễu cho các hành vi phức tạp như suy luận chain-of-thought dài. Đó là lý do DeepSeek bỏ qua SFT và đi thẳng vào RL với R1-Zero. Nhưng nếu bạn đang ở chế độ đó, có lẽ bạn không cần đọc bài này.
+> Ở môi trường frontier, lý do thông thường để bắt đầu với SFT không phải lúc nào cũng áp dụng. Không có mô hình mạnh hơn để distill, và dữ liệu gán nhãn từ con người quá nhiễu cho các hành vi phức tạp như suy luận chuỗi tư duy dài. Đó là lý do DeepSeek bỏ qua SFT và đi thẳng vào RL với R1-Zero. Nhưng nếu bạn đang ở chế độ đó, có lẽ bạn không cần đọc bài này.
 
 ## Chọn Base Model
 
@@ -27,31 +27,31 @@ Khi chọn base model cho post-training, một số chiều thực tế quan tr�
 | Yếu tố | Mô tả |
 |---------|-------|
 | **Kích thước mô hình** | Mô hình lớn hơn tổng quát hóa tốt hơn, thường với ít mẫu hơn. Chọn kích thước phù hợp với cách triển khai. |
-| **Kiến trúc (MoE vs. dense)** | MoE kích hoạt tập con tham số mỗi token — tốt cho serving quy mô lớn nhưng khó fine-tune hơn. Dense đơn giản hơn và thường vượt trội ở quy mô nhỏ. |
+| **Kiến trúc (MoE vs. dense)** | MoE kích hoạt tập con tham số mỗi token — tốt cho phục vụ quy mô lớn nhưng khó fine-tune hơn. Dense đơn giản hơn và thường vượt trội ở quy mô nhỏ. |
 | **Track record post-training** | Benchmark hữu ích, nhưng tốt hơn nữa nếu base model đã sinh ra nhiều mô hình post-trained mạnh được cộng đồng ưa chuộng. |
 
 > [!TIP]
-> Theo kinh nghiệm của chúng tôi, base model từ **Qwen, Mistral, và DeepSeek** dễ post-train nhất, với Qwen là lựa chọn rõ ràng vì mỗi series thường bao phủ phạm vi tham số rộng (Qwen3 từ 0.6B đến 235B!).
+> Theo kinh nghiệm của chúng tôi, base model từ **Qwen, Mistral, và DeepSeek** dễ post-train nhất. Qwen là lựa chọn rõ ràng vì mỗi series thường bao phủ phạm vi tham số rộng (Qwen3 từ 0.6B đến 235B!).
 
 ## Huấn luyện Baseline đơn giản
 
-Với SFT, một baseline tốt cần: huấn luyện nhanh, tập trung vào kỹ năng cốt lõi, và dễ mở rộng thêm dữ liệu khi cần. Chọn dataset nào cho baseline ban đầu đòi hỏi một chút "gu" và sự quen thuộc với những dataset có chất lượng cao.
+Với SFT, một baseline tốt cần: huấn luyện nhanh, tập trung vào kỹ năng cốt lõi, và dễ mở rộng thêm dữ liệu khi cần. Chọn dataset cho baseline ban đầu đòi hỏi một chút "gu" và sự quen thuộc với những dataset có chất lượng cao.
 
-**Tránh over-index vào dataset công khai báo cáo điểm cao trên benchmark học thuật** — thay vào đó hãy tập trung vào những dataset đã được dùng để huấn luyện mô hình tuyệt vời, như [OpenHermes](https://huggingface.co/datasets/teknium/OpenHermes-2.5).
+**Tránh over-index vào dataset công khai báo cáo điểm cao trên benchmark học thuật** — thay vào đó hãy tập trung vào những dataset đã được dùng để huấn luyện các mô hình xuất sắc, như [OpenHermes](https://huggingface.co/datasets/teknium/OpenHermes-2.5).
 
-Ví dụ, khi phát triển SmolLM, ban đầu chúng tôi chạy SFT trên [WebInstruct](https://huggingface.co/datasets/TIGER-Lab/WebInstructFull) — một dataset tuyệt vời trên giấy. Tuy nhiên, trong vibe test, chúng tôi phát hiện nó quá thiên về khoa học — mô hình phản hồi bằng phương trình cho những lời chào đơn giản như "Bạn khỏe không?"
+Ví dụ, khi phát triển SmolLM, ban đầu chúng tôi chạy SFT trên [WebInstruct](https://huggingface.co/datasets/TIGER-Lab/WebInstructFull) — một dataset tuyệt vời trên giấy. Tuy nhiên, trong quá trình thử nghiệm, chúng tôi phát hiện nó quá thiên về khoa học — mô hình phản hồi bằng phương trình cho những lời chào đơn giản như "Bạn khỏe không?"
 
 > [!IMPORTANT]
-> Việc sử dụng vibe testing để phát hiện quirk trong training data là chủ đề lặp đi lặp lại trong chương này — đừng đánh giá thấp sức mạnh của việc đơn giản *trò chuyện với mô hình!*
+> Việc sử dụng vibe testing để phát hiện quirk trong dữ liệu huấn luyện là chủ đề lặp đi lặp lại trong chương này — đừng đánh giá thấp sức mạnh của việc đơn giản *trò chuyện với mô hình!*
 
-Với SmolLM3, chúng tôi chọn một tập nhỏ dataset nhắm đến reasoning, instruction following và steerability (khả năng điều khiển). Huấn luyện hybrid reasoning model phức tạp hơn SFT thông thường vì bạn không thể chỉ trộn dataset lại — bạn cần *ghép cặp* dữ liệu giữa các chế độ. Mỗi mẫu phải chỉ rõ liệu mô hình nên tham gia suy luận mở rộng hay đưa câu trả lời ngắn gọn.
+Với SmolLM3, chúng tôi chọn một tập nhỏ dataset nhắm đến khả năng suy luận, tuân thủ chỉ thị và tính dễ điều khiển. Huấn luyện mô hình suy luận lai phức tạp hơn SFT thông thường vì bạn không thể chỉ trộn dữ liệu. Bạn cần *ghép cặp* dữ liệu giữa các chế độ, mỗi mẫu phải chỉ rõ liệu mô hình nên tham gia suy luận mở rộng hay đưa câu trả lời ngắn gọn.
 
 > [!TIP]
-> Hãy cân bằng data mixture theo **tokens**, không phải examples: ví dụ, dataset s1k-1.1 chiếm ~1% tổng số mẫu nhưng ~11% tổng số tokens do phản hồi suy luận dài.
+> Hãy cân bằng hỗn hợp dữ liệu theo **số lượng token**, không phải số lượng mẫu: ví dụ, dataset s1k-1.1 chiếm ~1% tổng số mẫu nhưng chiếm ~11% tổng số token do phản hồi suy luận dài.
 
 ## Chọn Chat Template phù hợp
 
-Không có giải pháp one-size-fits-all cho chat template. Một số câu hỏi đáng xem xét:
+Không có giải pháp vạn năng cho chat template. Một số câu hỏi đáng xem xét:
 
 | Câu hỏi | Giải thích |
 |----------|------------|
@@ -62,13 +62,13 @@ Không có giải pháp one-size-fits-all cho chat template. Một số câu h�
 
 ### So sánh Chat Template phổ biến
 
-Trong hầu hết trường hợp, **ChatML** hoặc template của Qwen là nơi tuyệt vời để bắt đầu. Với SmolLM3, chúng tôi cần template cho hybrid reasoning và nhận thấy Qwen3 đạt cân bằng tốt — nhưng có một quirk: nội dung reasoning bị loại bỏ cho tất cả các lượt trừ lượt cuối trong hội thoại. Mặc dù điều này hợp lý cho inference (tránh bùng nổ context), chúng tôi kết luận rằng cho huấn luyện, việc **giữ lại reasoning tokens qua tất cả các lượt** rất quan trọng.
+Trong hầu hết trường hợp, **ChatML** hoặc template của Qwen là nơi tuyệt vời để bắt đầu. Với SmolLM3, chúng tôi cần template cho khả năng suy luận lai và nhận thấy Qwen3 đạt cân bằng tốt. Tuy nhiên, có một điểm cần lưu ý: nội dung suy luận bị loại bỏ cho tất cả các lượt trừ lượt cuối trong hội thoại. Mặc dù điều này hợp lý cho inference (tránh bùng nổ context), chúng tôi kết luận rằng cho huấn luyện, việc **giữ lại các token suy luận qua tất cả các lượt** rất quan trọng.
 
 Vì vậy, chúng tôi tự tạo chat template với các tính năng:
 
 - System prompt có cấu trúc, tương tự Llama 3
 - Hỗ trợ [code agents](https://huggingface.co/learn/agents-course/en/unit2/smolagents/code_agents) — thực thi Python code thay vì JSON tool calls
-- Kiểm soát rõ ràng chế độ reasoning qua system message
+- Kiểm soát rõ ràng chế độ suy luận qua system message
 
 ```mermaid
 flowchart LR
@@ -97,32 +97,32 @@ flowchart LR
 
 ## Baby Baselines: Xác thực Chat Template
 
-Trước khi đi sâu vào tối ưu hóa, cần thiết lập "baby baselines" — không nhằm đạt SOTA mà nhằm **xác thực chat template hoạt động đúng** và hyperparameter ban đầu tạo ra huấn luyện ổn định.
+Trước khi đi sâu vào tối ưu hóa, cần thiết lập "baby baselines" — không nhằm đạt SOTA mà nhằm **xác thực chat template hoạt động đúng** và hyperparameter ban đầu tạo ra quá trình huấn luyện ổn định.
 
 Những điều cần cân nhắc khi huấn luyện SFT baseline:
 
-1. **Full fine-tuning hay LoRA/QLoRA?** — LoRA có thể sánh ngang FullFT trong một số điều kiện (thường phụ thuộc kích thước dataset)
-2. **Loại parallelism nào?** — Mô hình nhỏ/LoRA: data parallelism đủ dùng. Lớn hơn: cần FSDP2 hoặc DeepSpeed ZeRO-3. Long context: dùng context parallelism
-3. **Dùng kernel hiệu quả** — FlashAttention và Liger nếu phần cứng hỗ trợ
-4. **Mask loss** — chỉ train trên assistant tokens bằng `{% generation %}`
-5. **Tune learning rate** — yếu tố quan trọng nhất sau dữ liệu
-6. **Pack training samples** — tăng tốc đáng kể
+1. **Full fine-tuning hay LoRA/QLoRA?** — LoRA có thể sánh ngang FullFT trong một số điều kiện.
+2. **Loại parallelism nào?** — Mô hình nhỏ/LoRA dùng data parallelism là đủ. Lớn hơn: cần FSDP2 hoặc DeepSpeed ZeRO-3. Long context: dùng context parallelism.
+3. **Dùng kernel hiệu quả** — FlashAttention và Liger nếu phần cứng hỗ trợ.
+4. **Mask loss** — chỉ huấn luyện trên token của assistant bằng `{% generation %}`.
+5. **Tune learning rate** — yếu tố quan trọng nhất sau dữ liệu.
+6. **Pack training samples** — tăng tốc đáng kể.
 
-Cho baseline đầu tiên, chúng tôi so sánh ba data mixture:
+Cho baseline đầu tiên, chúng tôi so sánh ba hỗn hợp dữ liệu:
 
 | Mixture | Mô tả |
 |---------|-------|
-| **Instruct** | Train trên mẫu non-reasoning |
-| **Thinking** | Train trên mẫu reasoning |
-| **Hybrid** | Train trên tất cả mẫu |
+| **Instruct** | Huấn luyện trên mẫu non-reasoning |
+| **Thinking** | Huấn luyện trên mẫu reasoning |
+| **Hybrid** | Huấn luyện trên tất cả mẫu |
 
-Cho mỗi mixture, chạy SFT trên SmolLM3-3B-Base với FullFT, learning rate 1e-5, effective batch size 128, train 1 epoch. Kết quả cho thấy hybrid model thể hiện kiểu "split brain" — data mixture cho một chế độ reasoning ít ảnh hưởng đến chế độ kia.
+Cho mỗi mixture, chạy SFT trên SmolLM3-3B-Base với FullFT, learning rate 1e-5, effective batch size 128, train 1 epoch. Kết quả cho thấy hybrid model thể hiện kiểu "bộ não chia tách" — hỗn hợp dữ liệu cho một chế độ suy luận ít ảnh hưởng đến chế độ kia.
 
-## Vibe-Test Baseline của bạn (Bug custom_instructions=None!)
+## Vibe-Test Baseline của bạn
 
-Mặc dù eval trông ổn, khi chúng tôi thử bắt mô hình hoạt động trong các persona khác nhau (ví dụ: như cướp biển), nó liên tục **bỏ qua mọi thứ trong system message**.
+Mặc dù đánh giá trông ổn, khi chúng tôi thử bắt mô hình hoạt động trong các persona khác nhau (ví dụ: như cướp biển), nó liên tục **bỏ qua mọi thứ trong system message**.
 
-Sau khi tìm hiểu, nguyên nhân là cách format dữ liệu:
+Sau khi tìm hiểu, nguyên nhân là cách định dạng dữ liệu:
 
 ```python
 # BUG: custom_instructions được set thành None!
@@ -137,7 +137,7 @@ Sau khi tìm hiểu, nguyên nhân là cách format dữ liệu:
 }
 ```
 
-Bug trong code xử lý đã set `custom_instructions` thành `None`, loại bỏ system message khỏi **mọi mẫu huấn luyện** 🙈! Thay vì nhận persona tùy chỉnh, mô hình luôn nhận system prompt mặc định của SmolLM3.
+Lỗi trong code xử lý đã thiết lập `custom_instructions` thành `None`, loại bỏ system message khỏi **mọi mẫu huấn luyện**! Thay vì nhận persona tùy chỉnh, mô hình luôn nhận system prompt mặc định của SmolLM3.
 
 ```python
 # Khi custom_instructions = None, mô hình nhận system prompt mặc định
@@ -152,23 +152,23 @@ rendered_input = tok.apply_chat_template(messages, tokenize=False, **chat_templa
 ```
 
 > [!CAUTION]
-> **Luôn luôn vibe-test mô hình của bạn, ngay cả khi eval trông ổn.** Thường xuyên hơn không, bạn sẽ phát hiện bug tinh vi trong training data. Sửa bug này không ảnh hưởng đến eval, nhưng cuối cùng chúng tôi tự tin rằng chat template và dataset formatting hoạt động đúng.
+> **Luôn luôn vibe-test mô hình của bạn, ngay cả khi đánh giá trông ổn.** Thường xuyên hơn không, bạn sẽ phát hiện bug tinh vi trong dữ liệu huấn luyện. Sửa bug này không ảnh hưởng đến đánh giá, nhưng giúp chúng tôi tự tin rằng chat template và định dạng dataset hoạt động đúng.
 
 ## Nhắm vào Năng lực Cụ thể (Dataset IFThink)
 
-Trong quá trình phát triển [Open-R1](https://github.com/huggingface/open-r1), chúng tôi nhận thấy rằng huấn luyện base model hoàn toàn trên dữ liệu reasoning single-turn sẽ **không tổng quát hóa sang multi-turn reasoning.**
+Trong quá trình phát triển [Open-R1](https://github.com/huggingface/open-r1), chúng tôi nhận thấy rằng huấn luyện base model hoàn toàn trên dữ liệu suy luận đơn lượt sẽ **không tổng quát hóa sang suy luận đa lượt.**
 
-Kết quả từ hybrid baseline cho thấy mô hình thất bại thảm hại trong việc kích hoạt chế độ reasoning sau lượt đầu tiên.
+Kết quả từ hybrid baseline cho thấy mô hình thất bại trong việc kích hoạt chế độ suy luận sau lượt đầu tiên.
 
-Để sửa điều này, chúng tôi xây dựng dataset mới gọi là **IFThink**. Dựa trên pipeline Multi-IF, sử dụng chỉ thị single-turn từ Tulu 3 và mở rộng thành trao đổi multi-turn bằng Qwen3-32B:
+Để sửa điều này, chúng tôi xây dựng dataset mới gọi là **IFThink**. Dựa trên pipeline Multi-IF, sử dụng chỉ thị đơn lượt từ Tulu 3 và mở rộng thành trao đổi đa lượt bằng Qwen3-32B:
 
 ```mermaid
 flowchart TD
     IFEval["Tulu 3 IF dataset"]
     InstructionTypes["Tập loại chỉ thị"]
-    SingleTurn["Prompt single-turn"]
+    SingleTurn["Prompt đơn lượt"]
     LLM1["Sinh chỉ thị với Qwen3-32B"]
-    subgraph Turns ["Prompt multi-turn"]
+    subgraph Turns ["Prompt đa lượt"]
         Turn1["Prompt @ lượt 1"]
         Turn2["Prompt @ lượt 2"]
         Turn3["Prompt @ lượt 3"]
@@ -196,9 +196,9 @@ Trong SFT, chỉ có vài hyperparameter thực sự quan trọng: **learning ra
 
 ### Masking User Turns với `{% generation %}`
 
-Một lựa chọn thiết kế tinh tế là **có nên mask user turns hay không**. Nếu train mô hình dự đoán tất cả token, nó thực sự học autocomplete câu hỏi của user thay vì tập trung vào sản xuất phản hồi assistant chất lượng cao.
+Một lựa chọn thiết kế tinh tế là **có nên mask các lượt của user hay không**. Nếu huấn luyện mô hình dự đoán tất cả token, nó thực sự học autocomplete câu hỏi của user thay vì tập trung vào tạo ra phản hồi assistant chất lượng cao.
 
-Trong TRL, masking được áp dụng cho chat template có thể trả về assistant tokens mask. Trong thực tế, điều này sử dụng keyword `{% generation %}`:
+Trong TRL, masking được áp dụng cho chat template để trả về mask cho các token của assistant. Trong thực tế, điều này sử dụng keyword `{% generation %}`:
 
 ```jinja
 {%- for message in messages -%}
@@ -228,11 +228,11 @@ rendered_input = tok.apply_chat_template(
 #                   ^user tokens^  ^assistant tokens^
 ```
 
-Trong thực tế, masking không có tác động lớn trên downstream eval trong hầu hết trường hợp, chỉ cải thiện vài điểm. Với SmolLM3, nó có tác động lớn nhất trên **IFEval** — có thể vì mô hình ít có xu hướng nhắc lại prompt và tuân thủ các ràng buộc chặt chẽ hơn.
+Trong thực tế, masking không có tác động lớn trên đánh giá downstream trong hầu hết trường hợp, chỉ cải thiện vài điểm. Với SmolLM3, nó có tác động lớn nhất trên **IFEval** — có thể vì mô hình ít có xu hướng nhắc lại prompt và tuân thủ các ràng buộc chặt chẽ hơn.
 
 ### Pack hay Không Pack? (Tăng tốc 3-5×)
 
-**Sequence packing** (đóng gói chuỗi) tạo ra sự khác biệt lớn về hiệu quả huấn luyện. Trong SFT, hầu hết dataset chứa mẫu có độ dài biến thiên, dẫn đến nhiều padding tokens lãng phí compute.
+**Sequence packing** tạo ra sự khác biệt lớn về hiệu quả huấn luyện. Trong SFT, hầu hết dataset chứa mẫu có độ dài biến thiên, dẫn đến nhiều padding token lãng phí tài nguyên tính toán.
 
 Packing giải quyết vấn đề này bằng cách ghép nối nhiều chuỗi lại cho đến khi đạt độ dài token tối đa. TRL sử dụng chiến lược **"best-fit decreasing"**, trong đó thứ tự chuỗi được ghép xác định bởi độ dài.
 
@@ -250,7 +250,7 @@ Packing giải quyết vấn đề này bằng cách ghép nối nhiều chuỗi
 
 ### Tinh chỉnh Learning Rate
 
-Trong SFT, learning rate tối ưu thường **nhỏ hơn một bậc (hoặc hơn)** so với learning rate dùng trong pretraining. Điều này bởi vì chúng ta khởi tạo từ mô hình với biểu diễn phong phú, và cập nhật quá mạnh có thể dẫn đến **catastrophic forgetting** (quên thảm khốc).
+Trong SFT, learning rate tối ưu thường **nhỏ hơn một bậc (hoặc hơn)** so với learning rate dùng trong pretraining. Điều này bởi vì chúng ta khởi tạo từ mô hình với biểu diễn phong phú, và cập nhật quá mạnh có thể dẫn đến **catastrophic forgetting**.
 
 Kết quả thí nghiệm cho thấy learning rate nhỏ **3e-6 hoặc 1e-5** cho hiệu suất tổng thể tốt hơn giá trị lớn:
 
@@ -274,7 +274,6 @@ Ví dụ, lấy baseline data mixture và train 5 epoch, có thể **vắt thêm
 ## Tăng cường Reasoning qua Continued Pretraining (Mid-training)
 
 **Continued pretraining** — hay *mid-training* — có nghĩa là lấy base model và huấn luyện thêm trên lượng lớn token chuyên biệt **trước khi** làm SFT.
-
 Mid-training hữu ích khi năng lực mục tiêu cho SFT chia sẻ kỹ năng cốt lõi chung, như coding hoặc reasoning. Trong thực tế, điều này dịch chuyển mô hình về phân phối hỗ trợ reasoning tốt hơn.
 
 Cách tiếp cận này bắt nguồn từ **ULMFit** (Howard & Ruder, 2018), mở đường cho pipeline ba giai đoạn:

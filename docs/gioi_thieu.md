@@ -34,9 +34,9 @@ sidebar_label: 'Giới thiệu'
 
 **Thời gian đọc:** 2–4 ngày.
 
-Các nghiên cứu đã công bố khiến mọi thứ trông có vẻ đơn giản: lựa chọn kiến trúc chiến lược, tập dữ liệu được tuyển chọn cẩn thận, và đủ tài nguyên tính toán. Kết quả được trình bày bóng bẩy, các ablation (thí nghiệm loại bỏ từng thành phần để đánh giá tác động) được cấu trúc gọn gàng. Mọi quyết định đều có vẻ hiển nhiên khi nhìn lại. Nhưng những báo cáo đó chỉ cho thấy những gì đã thành công và áp dụng một chút hồi tưởng tích cực — chúng không nắm bắt được những phiên debug dataloader lúc 2 giờ sáng, những đợt tăng đột biến loss, hay lỗi tensor parallelism (song song hóa tensor) tinh vi âm thầm phá hoại quá trình huấn luyện. Thực tế lộn xộn hơn, lặp đi lặp lại hơn, và đầy những quyết định không bao giờ xuất hiện trong bài báo cuối cùng.
+Các bài báo nghiên cứu khiến mọi thứ trông có vẻ đơn giản: lựa chọn kiến trúc chiến lược, tập dữ liệu được tuyển chọn cẩn thận, và đủ tài nguyên tính toán. Kết quả được trình bày bóng bẩy, các ablation được sắp xếp gọn gàng, mọi quyết định đều có vẻ hiển nhiên khi nhìn lại. Nhưng những báo cáo đó chỉ kể những gì đã thành công — chúng không nắm bắt được những phiên debug dataloader lúc 2 giờ sáng, những đợt loss đột ngột tăng vọt, hay lỗi tensor parallelism tinh vi âm thầm phá hoại cả quá trình huấn luyện. Thực tế lộn xộn hơn, lặp đi lặp lại hơn, và đầy những quyết định không bao giờ xuất hiện trong bài báo cuối cùng.
 
-Hãy cùng chúng tôi nhìn vào hậu trường của việc huấn luyện [SmolLM3](https://huggingface.co/HuggingFaceTB/SmolLM3-3B), một **mô hình suy luận đa ngôn ngữ 3 tỷ tham số** được huấn luyện trên **11 nghìn tỷ (11T) token**. Đây không phải là một hướng dẫn bình thường, mà là sự gỡ rối của một mạng nhện các quyết định, khám phá, và ngõ cụt dẫn đến những hiểu biết sâu sắc về những gì cần thiết để xây dựng các mô hình ngôn ngữ đẳng cấp thế giới.
+Hãy cùng chúng tôi nhìn vào hậu trường của việc huấn luyện [SmolLM3](https://huggingface.co/HuggingFaceTB/SmolLM3-3B), một **mô hình suy luận đa ngôn ngữ 3 tỷ tham số** được huấn luyện trên **11 nghìn tỷ (11T) token**. Đây không phải là một hướng dẫn bình thường — đây là câu chuyện về một mạng nhện các quyết định, khám phá, và những ngõ cụt dẫn đến hiểu biết thực sự về những gì cần thiết để xây dựng mô hình ngôn ngữ đẳng cấp thế giới.
 
 Đây cũng là **tác phẩm cuối cùng** trong chuỗi bài viết dài về huấn luyện mô hình của chúng tôi. Chúng tôi đã đi qua:
 
@@ -44,20 +44,20 @@ Hãy cùng chúng tôi nhìn vào hậu trường của việc huấn luyện [S
 - **[The Ultra-Scale Playbook](https://huggingface.co/spaces/nanotron/ultrascale-playbook)** — Điều phối hàng nghìn GPU hoạt động đồng bộ
 - **[The LLM Evaluation Guidebook](https://github.com/huggingface/evaluation-guidebook)** — Lựa chọn phương pháp đánh giá tốt nhất ở mỗi bước
 
-Giờ đây, chúng tôi kết hợp tất cả lại để xây dựng một mô hình AI mạnh mẽ. Chúng tôi sẽ dẫn bạn qua toàn bộ hành trình — không chỉ công thức cuối cùng đã hoạt động, mà còn cả những thất bại, sự cố hạ tầng, và quy trình debug đã định hình mọi quyết định. Bạn sẽ thấy:
+Giờ đây, chúng tôi kết hợp tất cả lại để xây dựng một mô hình AI mạnh mẽ. Chúng tôi sẽ dẫn bạn qua toàn bộ hành trình — không chỉ công thức cuối cùng đã thành công, mà còn cả những thất bại, sự cố hạ tầng, và quy trình debug đã định hình mọi quyết định. Bạn sẽ thấy:
 
-- Cách những ablation quy mô nhỏ đầy hứa hẹn đôi khi không chuyển đổi được ở quy mô lớn
-- Tại sao chúng tôi phải khởi động lại một lần huấn luyện sau 1T token
-- Cách chúng tôi cân bằng các mục tiêu cạnh tranh giữa đa ngôn ngữ, toán học và lập trình trong khi duy trì hiệu suất tiếng Anh mạnh mẽ
-- Và cuối cùng, cách chúng tôi post-train (huấn luyện giai đoạn sau) một mô hình suy luận lai
+- Tại sao những ablation đầy hứa hẹn ở quy mô nhỏ đôi khi không chuyển hóa được ở quy mô lớn
+- Tại sao chúng tôi phải khởi động lại hoàn toàn sau 1T token
+- Cách chúng tôi cân bằng các mục tiêu cạnh tranh giữa đa ngôn ngữ, toán học và lập trình mà không đánh đổi hiệu suất tiếng Anh
+- Và cuối cùng, cách chúng tôi post-train một mô hình suy luận lai
 
-Chúng tôi đã cố gắng không chỉ liệt kê mọi thứ đã làm mà thay vào đó trình bày một câu chuyện có tổ chức về cuộc phiêu lưu của mình. Hãy nghĩ về tài liệu này như một hướng dẫn cho bất kỳ ai đang cố gắng đi từ *"chúng tôi có tập dữ liệu tuyệt vời và GPU"* đến *"chúng tôi đã xây dựng một mô hình thực sự mạnh."*
+Chúng tôi cố gắng không chỉ liệt kê những gì đã làm mà kể thành một câu chuyện có tổ chức về cuộc phiêu lưu của mình. Hãy xem tài liệu này như hướng dẫn cho bất kỳ ai đang muốn đi từ *"chúng tôi có tập dữ liệu tuyệt vời và GPU"* đến *"chúng tôi đã xây dựng một mô hình thực sự mạnh."*
 
 ---
 
 ## Cách Đọc Hướng Dẫn Này
 
-Bạn không cần đọc toàn bộ hướng dẫn từ đầu đến cuối — và ở thời điểm này, nó quá dài để đọc hết trong một lần. Nội dung được cấu trúc thành nhiều phần riêng biệt, bất kỳ phần nào cũng có thể bỏ qua hoặc đọc độc lập:
+Bạn không cần đọc từ đầu đến cuối — và thực ra nó quá dài để đọc hết trong một lần. Nội dung được chia thành các phần riêng biệt, mỗi phần đều có thể đọc độc lập:
 
 ```mermaid
 graph LR
@@ -71,17 +71,17 @@ graph LR
     style D fill:#fce4ec,stroke:#E91E63
 ```
 
-### 🧭 La bàn Huấn luyện (Training Compass)
-Một cuộc thảo luận cấp cao về việc liệu bạn có nên pretrain (huấn luyện trước) mô hình của riêng mình hay không. Chúng tôi sẽ dẫn bạn qua những câu hỏi cơ bản cần tự hỏi trước khi đốt hết tiền đầu tư mạo hiểm, và cách suy nghĩ một cách hệ thống qua quy trình ra quyết định. Đây là phần chiến lược; nếu bạn muốn nhảy thẳng vào nội dung kỹ thuật, hoàn toàn ổn.
+### 🧭 La bàn Huấn luyện
+Thảo luận chiến lược về việc có nên tự pretrain mô hình hay không. Chúng tôi sẽ đưa bạn qua những câu hỏi cơ bản cần tự hỏi trước khi đốt hết ngân sách, và cách suy nghĩ có hệ thống qua quá trình ra quyết định. Nếu bạn muốn nhảy thẳng vào kỹ thuật, hoàn toàn ổn.
 
-### 🔬 Pretraining (Huấn luyện trước)
-Các phần sau la bàn huấn luyện bao gồm mọi thứ bạn cần biết để xây dựng một công thức vững chắc cho lần pretraining của riêng mình: cách chạy ablation, chọn phương pháp đánh giá, trộn nguồn dữ liệu, đưa ra lựa chọn kiến trúc, tinh chỉnh siêu tham số, và cuối cùng chịu đựng cuộc marathon huấn luyện. Phần này cũng phù hợp nếu bạn không định pretrain từ đầu mà quan tâm đến **continued pretraining** (huấn luyện tiếp tục, hay còn gọi là mid-training).
+### 🔬 Pretraining
+Các phần tiếp theo bao gồm mọi thứ bạn cần để xây dựng công thức pretraining vững chắc: cách chạy ablation, chọn phương pháp đánh giá, trộn nguồn dữ liệu, đưa ra lựa chọn kiến trúc, tinh chỉnh siêu tham số, và chịu đựng cuộc marathon huấn luyện. Phần này cũng hữu ích nếu bạn quan tâm đến **continued pretraining** (mid-training) thay vì train từ đầu.
 
-### 🎯 Post-training (Huấn luyện giai đoạn sau)
-Trong phần này, bạn sẽ học tất cả các thủ thuật cần thiết để khai thác tối đa mô hình pretrained. Chúng tôi sẽ bao quát toàn bộ bảng chữ cái post-training, bắt đầu với **SFT** (Supervised Fine-Tuning — Tinh chỉnh có giám sát), **DPO** (Direct Preference Optimization — Tối ưu hóa sở thích trực tiếp), và **GRPO** (Group Relative Policy Optimization — Tối ưu hóa chính sách tương đối nhóm), cũng như nghệ thuật đen tối và giả kim của model merging (gộp mô hình).
+### 🎯 Post-training
+Bạn sẽ học các kỹ thuật cần thiết để khai thác tối đa mô hình pretrained. Chúng tôi bao quát toàn bộ quy trình post-training: bắt đầu với **SFT** (Supervised Fine-Tuning), **DPO** (Direct Preference Optimization), và **GRPO** (Group Relative Policy Optimization), cùng nghệ thuật đen tối của model merging.
 
-### 🖥️ Hạ tầng (Infrastructure)
-Nếu pretraining là chiếc bánh và post-training là lớp kem phủ và quả cherry trên cùng, thì hạ tầng là **chiếc lò công nghiệp**. Không có nó, không gì xảy ra, và nếu nó hỏng, buổi nướng bánh Chủ nhật vui vẻ của bạn biến thành mối nguy cháy nổ. Phần này đi qua bố cục GPU, mô hình giao tiếp giữa CPU/GPU/node/lưu trữ, và cách xác định cũng như khắc phục các điểm nghẽn.
+### 🖥️ Hạ tầng
+Nếu pretraining là chiếc bánh và post-training là lớp kem phủ, thì hạ tầng là **chiếc lò công nghiệp**. Không có nó, không gì xảy ra cả — và nếu nó hỏng, buổi nướng bánh vui vẻ biến thành mối nguy cháy nổ. Phần này đi qua bố cục GPU, mô hình giao tiếp giữa các thành phần, và cách xác định cũng như khắc phục các điểm nghẽn.
 
 ---
 

@@ -3,21 +3,21 @@ sidebar_position: 7
 sidebar_label: 'Nghệ thuật Xử lý Dữ liệu'
 ---
 
-# Nghệ thuật Xử lý Dữ liệu (Data Curation)
+# Nghệ thuật Xử lý Dữ liệu
 
-Hãy tưởng tượng: Bạn đã dành hàng tuần hoàn thiện kiến trúc, tinh chỉnh siêu tham số và thiết lập hạ tầng huấn luyện vững chắc nhất. Mô hình hội tụ đẹp đẽ, và rồi... nó không thể viết code mạch lạc, chật vật với toán cơ bản, và thậm chí chuyển ngôn ngữ giữa câu. Chuyện gì đã xảy ra?
+Hãy tưởng tượng: Bạn đã dành hàng tuần hoàn thiện kiến trúc, tinh chỉnh siêu tham số và thiết lập hạ tầng huấn luyện vững chắc. Mô hình hội tụ đẹp đẽ, và rồi... nó không thể viết code mạch lạc, chật vật với toán cơ bản, và thậm chí tự chuyển ngôn ngữ giữa câu. Chuyện gì đã xảy ra?
 
-Câu trả lời thường nằm ở **dữ liệu**. Trong khi chúng ta ám ảnh với các đổi mới kiến trúc hào nhoáng và hyperparameter sweep, data curation (xử lý dữ liệu) thường quyết định liệu mô hình trở nên thực sự hữu ích hay chỉ là một thí nghiệm đắt tiền khác.
+Câu trả lời thường nằm ở **dữ liệu**. Trong khi chúng ta ám ảnh với các đổi mới kiến trúc hào nhoáng và hyperparameter sweep, data curation thường mới là thứ quyết định liệu mô hình trở nên thực sự hữu ích hay chỉ là một thí nghiệm đắt tiền khác.
 
 > Nếu kiến trúc mô hình định nghĩa **cách** mô hình học, thì dữ liệu định nghĩa **cái gì** nó học — và không có lượng compute hay tinh chỉnh optimizer nào có thể bù đắp cho việc huấn luyện trên nội dung sai.
 
-## Tổng quan: Sự quan trọng của Data Mixture
+## Tổng quan: Tầm quan trọng của Data Mixture
 
-Chúng ta kỳ vọng rất nhiều từ mô hình ngôn ngữ: viết code, đưa lời khuyên, trả lời câu hỏi về mọi thứ, hoàn thành tác vụ bằng công cụ... Các nguồn pretraining (tiền huấn luyện) dồi dào như web không bao phủ đầy đủ phạm vi kiến thức và khả năng cần thiết. Do đó, các mô hình gần đây bổ sung các tập dữ liệu chuyên biệt cho toán, code, v.v.
+Chúng ta kỳ vọng rất nhiều từ mô hình ngôn ngữ: viết code, đưa lời khuyên, trả lời câu hỏi về mọi thứ, hoàn thành tác vụ bằng công cụ... Các nguồn pretraining dồi dào như web không bao phủ đầy đủ phạm vi kiến thức và khả năng cần thiết. Do đó, các mô hình gần đây bổ sung các tập dữ liệu chuyên biệt cho toán, code, v.v.
 
 ### Bản chất phản trực giác của Data Mixtures
 
-Nếu bạn mới huấn luyện mô hình ngôn ngữ, tìm data mixture (tỷ lệ dữ liệu) tốt có vẻ đơn giản: xác định mục tiêu, thu thập dataset chất lượng cho từng domain, kết hợp chúng. Thực tế phức tạp hơn nhiều:
+Nếu bạn mới huấn luyện mô hình ngôn ngữ, việc tìm data mixture tốt có vẻ đơn giản: xác định mục tiêu, thu thập dataset chất lượng cho từng domain, rồi kết hợp chúng. Thực tế phức tạp hơn nhiều:
 
 - **Các domain cạnh tranh nhau**: Tăng trọng số cho coding ngầm giảm trọng số mọi nguồn khác, có thể làm hại khả năng ở lĩnh vực khác
 - **Không thể chỉ dùng data chất lượng cao nhất**: Với ngân sách huấn luyện lớn như 11T token của SmolLM3, lọc cực đoan sẽ dẫn đến lặp lại dữ liệu nhiều lần — điều đã được chứng minh gây hại (Muennighoff et al., 2025)
@@ -27,7 +27,7 @@ Nếu bạn mới huấn luyện mô hình ngôn ngữ, tìm data mixture (tỷ 
 
 Trong những ngày đầu, mô hình như GPT-3 huấn luyện trên mixture cố định từ đầu đến cuối. Gần đây, lĩnh vực chuyển sang cách tiếp cận **đa giai đoạn**: mixture thay đổi trong quá trình huấn luyện.
 
-Động lực chính: **hành vi cuối cùng của mô hình chịu ảnh hưởng mạnh bởi dữ liệu nhìn thấy cuối huấn luyện** (Y. Chen et al., 2025b). Điều này tạo chiến lược thực tế: tăng trọng số nguồn phong phú sớm, trộn nguồn chất lượng cao hơn nhưng nhỏ hơn vào cuối.
+Động lực chính: **hành vi cuối cùng của mô hình chịu ảnh hưởng mạnh bởi dữ liệu nhìn thấy cuối huấn luyện** (Y. Chen et al., 2025b). Điều này tạo ra một chiến lược thực tế: tăng trọng số nguồn phong phú sớm, trộn nguồn chất lượng cao hơn nhưng nhỏ hơn vào cuối.
 
 ## English Web Data: Tầng nền tảng
 
@@ -56,7 +56,7 @@ Nguồn code cho stage 1 trích từ StarCoder2 và The Stack v2:
 | **Jupyter & Kaggle notebooks** | Workflow thực thi từng bước |
 | **GitHub issues & Stack Exchange** | Thảo luận ngữ cảnh xung quanh code |
 
-Aryabumi et al. (2024) chỉ ra rằng code cải thiện hiệu suất mô hình ngôn ngữ **vượt xa lĩnh vực coding** — ví dụ suy luận ngôn ngữ tự nhiên và kiến thức thế giới — và đề xuất **25% code** trong mixture. Tuy nhiên, SmolLM3 quan sát **suy giảm đáng kể trên benchmark tiếng Anh** (HellaSwag, ARC-C, MMLU) ở 25%. Giảm xuống **10% code** không thấy cải thiện trên bộ benchmark so với 0% code, nhưng vẫn bao gồm vì code generation là khả năng rất quan trọng.
+Aryabumi et al. (2024) chỉ ra rằng code cải thiện hiệu suất mô hình ngôn ngữ **vượt xa lĩnh vực coding** — ví dụ suy luận ngôn ngữ tự nhiên và kiến thức thế giới — và đề xuất **25% code** trong mixture. Tuy nhiên, SmolLM3 quan sát **suy giảm đáng kể trên benchmark tiếng Anh** (HellaSwag, ARC-C, MMLU) ở 25%. Giảm xuống **10% code** không thấy cải thiện trên bộ benchmark so với 0% code, nhưng vẫn giữ vì code generation là khả năng quan trọng.
 
 **Stack-Edu** — tập con được lọc theo tính giáo dục — được trì hoãn đến giai đoạn sau, theo nguyên tắc staging data chất lượng cao cho tác động tối đa cuối huấn luyện.
 
@@ -113,11 +113,11 @@ flowchart TB
 
 ## Ablation Setup: Cách kiểm tra Data Recipes một cách hệ thống
 
-Khi kiểm tra data mixtures, cách tiếp cận tương tự ablation kiến trúc nhưng với một khác biệt: **cố gắng chạy ở quy mô mô hình mục tiêu**. Mô hình nhỏ và lớn có dung lượng khác nhau — ví dụ mô hình rất nhỏ có thể chật vật với nhiều ngôn ngữ, trong khi mô hình lớn hơn xử lý tốt mà không hy sinh hiệu suất ở nơi khác. Do đó, chạy data ablation ở quy mô quá nhỏ có nguy cơ rút ra kết luận sai.
+Khi kiểm tra data mixtures, cách tiếp cận tương tự ablation kiến trúc nhưng với một khác biệt: **cố gắng chạy ở quy mô mô hình mục tiêu**. Mô hình nhỏ và lớn có dung lượng khác nhau — ví dụ mô hình rất nhỏ có thể chật vầt với nhiều ngôn ngữ, trong khi mô hình lớn hơn xử lý tốt mà không hi sinh hiệu suất ở nơi khác. Do đó, chạy data ablation ở quy mô quá nhỏ có nguy cơ rút ra kết luận sai.
 
 ### Phương pháp SmolLM3
 
-SmolLM3 chạy data ablation chính trực tiếp trên **mô hình 3B**, dùng huấn luyện ngắn **50B và 100B token**. Cũng sử dụng kiểu ablation khác: **annealing experiments** (thí nghiệm ủ nhiệt). Thay vì huấn luyện từ đầu với mixture khác nhau, lấy checkpoint trung gian từ lần chạy chính (ví dụ ở 7T token) và tiếp tục huấn luyện với thành phần dữ liệu đã sửa đổi.
+SmolLM3 chạy data ablation chính trực tiếp trên **mô hình 3B**, dùng huấn luyện ngắn **50B và 100B token**. Ngoài ra còn sử dụng kiểu ablation khác: **annealing experiments**. Thay vì huấn luyện từ đầu với mixture khác nhau, lấy checkpoint trung gian từ lần chạy chính (ví dụ ở 7T token) và tiếp tục huấn luyện với thành phần dữ liệu đã sửa đổi.
 
 Ví dụ, để kiểm tra MegaMath có cải thiện hiệu suất toán không:
 - **40% baseline mixture**: Mixture stage 1 chính xác đang huấn luyện
@@ -134,7 +134,6 @@ Các phương pháp tự động để tìm tỷ lệ dữ liệu tối ưu:
 | **RegMix** (Q. Liu et al., 2025) | Xác định tỷ lệ tối ưu qua regularized regression cân bằng hiệu suất |
 
 SmolLM3 đã thử nghiệm DoReMi và RHO-LOSS nhưng phát hiện chúng có xu hướng hội tụ về phân phối phản ánh phân phối tự nhiên của kích thước dataset — về cơ bản gợi ý dùng nhiều hơn cái mà đã có nhiều. Các mô hình SOTA gần đây vẫn dựa vào **tinh chỉnh mixture thủ công** qua ablation hệ thống và thí nghiệm annealing.
-
 ## SmolLM3: Xử lý Data Mixture
 
 SmolLM3 muốn mô hình xử lý tốt nội dung tiếng Anh và đa ngôn ngữ, xuất sắc ở toán và code. Quy trình:

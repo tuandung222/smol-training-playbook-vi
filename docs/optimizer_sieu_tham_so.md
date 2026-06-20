@@ -5,7 +5,7 @@ sidebar_label: 'Optimizer & Siêu tham số'
 
 # Optimizer và Siêu tham số Huấn luyện
 
-Các mảnh ghép đang dần hoàn thiện. Chúng ta đã chạy ablation (thí nghiệm loại bỏ), chốt kiến trúc và chọn tokenizer. Nhưng trước khi thực sự khởi động quá trình huấn luyện, vẫn còn những quyết định then chốt: Dùng optimizer (bộ tối ưu) nào? Learning rate (tốc độ học) và batch size (kích thước lô) bao nhiêu? Lịch trình learning rate nên như thế nào?
+Các mảnh ghép đang dần hoàn thiện. Chúng ta đã chạy ablation, chốt kiến trúc và chọn tokenizer. Nhưng trước khi thực sự khởi động quá trình huấn luyện, vẫn còn những quyết định then chốt: Dùng optimizer nào? Learning rate và batch size bao nhiêu? Lịch trình learning rate nên như thế nào?
 
 Cách tiếp cận hấp dẫn nhất là "mượn" các giá trị từ một mô hình mạnh trong tài liệu nghiên cứu. Rốt cuộc, nếu nó hiệu quả với các phòng lab lớn thì chắc cũng ổn cho chúng ta, đúng không? Và trong nhiều trường hợp, cách này hoạt động tốt — nếu ta lấy giá trị từ một kiến trúc và kích thước mô hình tương tự.
 
@@ -15,15 +15,17 @@ Tuy nhiên, chúng ta có nguy cơ bỏ lỡ hiệu suất tối ưu nếu khôn
 
 Optimizer nằm ở trung tâm của toàn bộ quy trình huấn luyện LLM. Nó quyết định cho mỗi tham số rằng bước cập nhật thực tế sẽ là gì, dựa trên các cập nhật trước đó, trọng số hiện tại, và gradient (đạo hàm) tính từ hàm mất mát. Đồng thời, nó cũng là một "con quái vật" ngốn bộ nhớ và tính toán, do đó có thể ảnh hưởng đến số lượng GPU cần thiết và tốc độ huấn luyện.
 
-Vậy tại sao mọi người đều dùng AdamW? Một phần vì AdamW đã hoạt động tốt hơn — hoặc ít nhất ngang bằng — các đối thủ cạnh tranh ở nhiều quy mô khác nhau trong thời gian dài, và việc thay đổi một thành phần cốt lõi như vậy luôn đáng lo ngại — đặc biệt khi rất khó (tức là tốn kém) để kiểm tra hiệu quả trong các cuộc huấn luyện dài.
+Optimizer nằm ở trung tâm của toàn bộ quy trình huấn luyện LLM. Nó quyết định cho mỗi tham số rằng bước cập nhật thực tế sẽ là gì, dựa trên các cập nhật trước đó, trọng số hiện tại, và gradient tính từ hàm mất mát. Đồng thời, nó cũng là một "con quái vật" ngốn bộ nhớ và tính toán, do đó có thể ảnh hưởng đến số lượng GPU cần thiết và tốc độ huấn luyện.
 
-Hơn nữa, so sánh optimizer một cách công bằng khó hơn bạn tưởng. Quy mô thay đổi các động lực theo cách khó mô phỏng trong các ablation nhỏ. Thường xuyên, baseline (đường cơ sở) không được tinh chỉnh kỹ, nên các optimizer mới được so sánh với thiết lập AdamW yếu. Một nghiên cứu gần đây (Wen et al., 2025) cho thấy điều này một mình đã bóp méo các cải thiện được báo cáo đáng kể.
+Vậy tại sao mọi người đều dùng AdamW? Một phần vì AdamW đã hoạt động tốt hơn — hoặc ít nhất ngang bằng — các đối thủ cạnh tranh ở nhiều quy mô khác nhau trong thời gian dài. Việc thay đổi một thành phần cốt lõi như vậy luôn đáng lo ngại, đặc biệt khi rất khó để kiểm tra hiệu quả trong các cuộc huấn luyện dài.
+
+Hơn nữa, so sánh optimizer một cách công bằng khó hơn bạn tưởng. Quy mô thay đổi các động lực theo cách khó mô phỏng trong các ablation nhỏ. Thường xuyên, các baseline không được tinh chỉnh kỹ nên các optimizer mới thường bị so sánh với thiết lập AdamW yếu. Một nghiên cứu gần đây (Wen et al., 2025) cho thấy điều này đã bóp méo đáng kể các cải thiện được báo cáo.
 
 ### AdamW
 
-Adam (Adaptive Momentum Estimation — Ước lượng Động lượng Thích ứng) là một kỹ thuật tối ưu bậc nhất, nghĩa là nó chỉ nhìn vào gradient. Nó điều chỉnh learning rate cho từng tham số bằng cách sử dụng momentum (động lượng) từ các gradient trước đó.
+Adam là một kỹ thuật tối ưu bậc nhất, nghĩa là nó chỉ nhìn vào gradient. Nó điều chỉnh learning rate cho từng tham số bằng cách sử dụng động lượng từ các gradient trước đó.
 
-Tại sao lại có chữ W? Trong SGD (Stochastic Gradient Descent — Giảm gradient ngẫu nhiên) tiêu chuẩn, ta có thể đơn giản cộng $\lambda \theta^2$ (với $\theta$ là trọng số) vào hàm mất mát để áp dụng L2 regularization (chính quy hóa L2). Nhưng nếu làm tương tự với Adam, learning rate thích ứng cũng sẽ ảnh hưởng đến L2 regularization, khiến cường độ chính quy hóa phụ thuộc vào độ lớn gradient — không phải điều ta muốn. **AdamW** áp dụng weight decay (suy giảm trọng số) tách biệt khỏi vòng lặp tối ưu chính để khắc phục vấn đề này.
+Tại sao lại có chữ W? Trong SGD tiêu chuẩn, ta có thể đơn giản cộng $\lambda \theta^2$ vào hàm mất mát để áp dụng chính quy hóa L2. Nhưng nếu làm tương tự với Adam, learning rate thích ứng cũng sẽ ảnh hưởng đến chính quy hóa L2, khiến cường độ chính quy hóa phụ thuộc vào độ lớn gradient — không phải điều ta muốn. **AdamW** áp dụng weight decay tách biệt khỏi vòng lặp tối ưu chính để khắc phục vấn đề này.
 
 Điều thú vị là trong vài năm qua, các siêu tham số AdamW gần như không thay đổi:
 
@@ -38,27 +40,25 @@ Cùng bộ ba này được tái sử dụng trong Llama 1, 2, 3 và DeepSeek-V1
 
 ### Muon: Optimizer Bậc hai
 
-Trong khi Adam là phương pháp bậc nhất vì chỉ sử dụng gradient, **Muon** là một optimizer bậc hai hoạt động trên góc nhìn ma trận (matrix view) của tensor tham số. Ba ý tưởng then chốt:
+Trong khi Adam là phương pháp bậc nhất vì chỉ sử dụng gradient, **Muon** là một optimizer bậc hai hoạt động trên góc nhìn ma trận của tensor tham số. Ba ý tưởng then chốt:
 
-1. **Hình học ma trận thay vì cập nhật từng tham số**: AdamW tiền điều kiện *theo từng tham số* (second moment đường chéo). Muon xử lý mỗi ma trận trọng số như một đối tượng duy nhất và cập nhật theo $G = UV^{\top}$, nắm bắt cấu trúc không gian con hàng/cột.
+1. **Hình học ma trận thay vì cập nhật từng tham số**: AdamW tiền điều kiện theo từng tham số. Muon xử lý mỗi ma trận trọng số như một đối tượng duy nhất và cập nhật theo $G = UV^{\top}$, nắm bắt cấu trúc không gian con hàng/cột.
 
-2. **Bước đẳng hướng qua trực giao hóa (Newton-Schulz)**: Phân rã $G = U\Sigma V^{\top}$ bằng SVD (Singular Value Decomposition) tách biệt độ lớn ($\Sigma$) khỏi hướng (các không gian con $U, V$). Thay thế $G$ bằng $UV^{\top}$ loại bỏ các giá trị kỳ dị và làm bước cập nhật *đẳng hướng* trong các không gian con hoạt động — giảm thiên lệch theo trục và khuyến khích khám phá các hướng vốn bị triệt tiêu bởi các giá trị kỳ dị rất nhỏ. Tối ưu bậc hai thực sự xảy ra bên trong bước Newton-Schulz.
+2. **Bước đẳng hướng qua trực giao hóa (Newton-Schulz)**: Phân rã $G = U\Sigma V^{\top}$ bằng SVD tách biệt độ lớn khỏi hướng. Thay thế $G$ bằng $UV^{\top}$ loại bỏ các giá trị kỳ dị và làm bước cập nhật đẳng hướng trong các không gian con hoạt động — giảm thiên lệch theo trục và khuyến khích khám phá các hướng vốn bị triệt tiêu bởi các giá trị kỳ dị rất nhỏ. Tối ưu bậc hai thực sự xảy ra bên trong bước Newton-Schulz.
 
 3. **Chịu được batch size lớn hơn**: Trong thực tế, Muon thường chấp nhận batch size cao hơn — đây có thể là động lực chính cho việc áp dụng Muon!
 
 Gần đây, Muon đã được sử dụng trong các bản phát hành đình đám như Kimi K2 và GLM-4.5. Ngoài Muon, còn có cả một "vườn thú" optimizer: Shampoo, SOAP, PSGD, CASPR, DION, Sophia, Lion... Thậm chí AdamW cũng có các biến thể riêng như NAdamW, StableAdamW, v.v.
 
-## Learning Rate (Tốc độ học)
+## Learning Rate
 
-Learning rate là một trong những siêu tham số quan trọng nhất cần thiết lập. Tại mỗi bước huấn luyện, nó kiểm soát mức độ điều chỉnh trọng số dựa trên gradient đã tính. Learning rate quá thấp khiến huấn luyện chậm đau đớn và có nguy cơ mắc kẹt ở cực tiểu xấu. Learning rate quá cao khiến optimizer nhảy quá xa, không bao giờ hội tụ — hoặc tệ hơn, loss phân kỳ.
+Learning rate là một trong những siêu tham số quan trọng nhất cần thiết lập. Tại mỗi bước huấn luyện, nó kiểm soát mức độ điều chỉnh trọng số dựa trên gradient đã tính. Learning rate quá thấp khiến huấn luyện chậm và có nguy cơ mắc kẹt ở cực tiểu xấu. Learning rate quá cao khiến optimizer nhảy quá xa, không bao giờ hội tụ, hoặc tệ hơn là loss phân kỳ.
 
-Nhưng learning rate tốt nhất thậm chí không cố định, vì động lực học thay đổi trong quá trình huấn luyện. Learning rate cao hiệu quả ở giai đoạn đầu khi ta còn xa nghiệm tốt, nhưng gây bất ổn gần điểm hội tụ. Đây là lúc **lịch trình learning rate** (LR schedule) phát huy tác dụng: tăng dần từ 0 (warmup) để tránh hỗn loạn ban đầu, rồi giảm dần (decay) để ổn định vào cực tiểu tốt.
+Nhưng learning rate tốt nhất thậm chí không cố định, vì động lực học thay đổi trong quá trình huấn luyện. Learning rate cao hiệu quả ở giai đoạn đầu khi ta còn xa nghiệm tốt, nhưng gây bất ổn gần điểm hội tụ. Đây là lúc **lịch trình learning rate** phát huy tác dụng: tăng dần từ 0 để tránh hỗn loạn ban đầu, rồi giảm dần để ổn định vào cực tiểu tốt.
 
 ### Lịch trình Learning Rate: Vượt xa Cosine Decay
 
-Trong thời gian dài, **cosine decay** là lịch trình mặc định: bắt đầu ở learning rate đỉnh sau warmup, rồi giảm mượt theo đường cong cosine. Cách này đơn giản và hiệu quả. Nhược điểm chính là **thiếu linh hoạt** — ta cần biết trước số bước huấn luyện, vì chu kỳ cosine phải khớp với tổng thời gian huấn luyện. Điều này thành vấn đề khi mô hình chưa bão hòa mà ta muốn huấn luyện thêm, hoặc khi chạy scaling laws cần huấn luyện cùng mô hình với số lượng token khác nhau.
-
-Ngày nay, nhiều đội sử dụng các lịch trình không cần decay ngay sau warmup:
+Trong thời gian dài, **cosine decay** là lịch trình mặc định: bắt đầu ở learning rate đỉnh sau giai đoạn khởi động (warmup), rồi giảm mượt theo đường cong cosine. Cách này đơn giản và hiệu quả. Nhược điểm chính là **thiếu linh hoạt** — ta cần biết trước số bước huấn luyện vì chu kỳ cosine phải khớp với tổng thời gian huấn luyện. Điều này gây khó khăn khi mô hình chưa bão hòa mà ta muốn huấn luyện thêm, hoặc khi chạy các nghiên cứu scaling laws cần huấn luyện trên nhiều lượng token khác nhau.
 
 ```mermaid
 graph LR
@@ -104,7 +104,7 @@ Các sweep giúp loại bỏ learning rate rõ ràng quá cao (phân kỳ) hoặ
 
 Batch size là số lượng mẫu được xử lý trước khi cập nhật trọng số mô hình. Nó ảnh hưởng trực tiếp đến cả hiệu quả huấn luyện và hiệu suất cuối cùng.
 
-Tăng batch size cải thiện throughput (thông lượng) nếu phần cứng và stack huấn luyện mở rộng tốt qua nhiều thiết bị. Nhưng vượt quá một điểm nhất định, batch lớn hơn bắt đầu **ảnh hưởng đến hiệu quả dữ liệu**: mô hình cần nhiều tổng token hơn để đạt cùng loss. Điểm ngưỡng này gọi là **critical batch size** (kích thước lô tới hạn, McCandlish et al., 2018).
+Tăng batch size cải thiện throughput nếu phần cứng và stack huấn luyện mở rộng tốt qua nhiều thiết bị. Nhưng vượt quá một điểm nhất định, batch lớn hơn bắt đầu **ảnh hưởng đến hiệu quả dữ liệu**: mô hình cần nhiều tổng token hơn để đạt cùng loss. Điểm ngưỡng này gọi là **critical batch size** (McCandlish et al., 2018).
 
 ### Toán học về Batch Size
 

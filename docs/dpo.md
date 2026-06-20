@@ -7,13 +7,13 @@ sidebar_label: "DPO & Preference"
 
 ## Tại sao cần vượt ra ngoài SFT?
 
-Mặc dù bạn có thể tiếp tục mở rộng SFT với nhiều dữ liệu hơn, đến một lúc nào đó bạn sẽ quan sát thấy diminishing returns (lợi ích giảm dần) hoặc failure mode (chế độ lỗi) — như mô hình không thể tự sửa code lỗi của mình. Tại sao?
+Mặc dù bạn có thể tiếp tục mở rộng SFT với nhiều dữ liệu hơn, đến một lúc nào đó bạn sẽ quan sát thấy diminishing returns hoặc failure mode — như mô hình không thể tự sửa code lỗi của mình. Tại sao?
 
-Vì SFT là một dạng **imitation learning** (học bắt chước): mô hình chỉ học tái tạo pattern trong dữ liệu huấn luyện. Nếu dữ liệu chưa chứa cách sửa tốt, hoặc nếu hành vi mong muốn khó khơi gợi bằng distillation, mô hình không có tín hiệu rõ ràng về cái gì là "tốt hơn."
+Vì SFT là một dạng **imitation learning**: mô hình chỉ học tái tạo pattern trong dữ liệu huấn luyện. Nếu dữ liệu chưa chứa cách sửa tốt, hoặc nếu hành vi mong muốn khó khơi gợi bằng distillation, mô hình không có tín hiệu rõ ràng về cái gì là "tốt hơn."
 
-Vấn đề vẫn tồn tại ngay cả khi dataset chứa hỗn hợp cân bằng các trace — một số đi thẳng đến đáp án đúng, một số mắc lỗi rồi tự sửa. Trong trường hợp này, mô hình có thể đơn giản *học rằng mắc lỗi ban đầu là một phần của pattern mong muốn*. Nhưng điều chúng ta thực sự muốn là mô hình tạo ra đáp án đúng ngay từ đầu.
+Vấn đề vẫn tồn tại ngày cả khi dataset chứa hỗn hợp cân bằng các trace — một số đi thẳng đến đáp án đúng, một số mắc lỗi rồi tự sửa. Trong trường hợp này, mô hình có thể đơn giản *học rằng mắc lỗi ban đầu là một phần của pattern mong muốn*. Nhưng điều chúng ta thực sự muốn là mô hình tạo ra đáp án đúng ngay từ đầu.
 
-Đây là lúc **Preference Optimization** (tối ưu hóa sở thích) phát huy tác dụng. Thay vì chỉ sao chép demonstration, chúng ta cung cấp cho mô hình phản hồi so sánh: *"phản hồi A tốt hơn phản hồi B."* Những sở thích này cung cấp tín hiệu huấn luyện trực tiếp hơn cho chất lượng, cho phép hiệu suất mô hình scale vượt xa giới hạn của SFT.
+Đây là lúc **Preference Optimization** phát huy tác dụng. Thay vì chỉ sao chép demonstration, chúng ta cung cấp cho mô hình phản hồi so sánh: *"phản hồi A tốt hơn phản hồi B."* Những sở thích này cung cấp tín hiệu huấn luyện trực tiếp hơn cho chất lượng, cho phép hiệu suất mô hình vượt xa giới hạn của SFT.
 
 > [!NOTE]
 > Preference optimization thường yêu cầu **ít dữ liệu hơn nhiều** so với SFT, vì điểm bắt đầu đã là mô hình khá tốt — có thể tuân thủ chỉ thị và có kiến thức từ các giai đoạn huấn luyện trước.
@@ -49,7 +49,7 @@ Tại thời điểm phát triển SmolLM3, chưa tồn tại preference data v�
 
 ## DPO là gì và hoạt động ra sao
 
-**Direct Preference Optimization (DPO — Tối ưu hóa Sở thích Trực tiếp)** là thuật toán preference optimization đầu tiên được áp dụng rộng rãi trong open source.
+**Direct Preference Optimization (DPO)** là thuật toán preference optimization đầu tiên được áp dụng rộng rãi trong open source.
 
 Khi paper DPO ra mắt giữa năm 2023, đã có tranh luận sôi nổi online về việc liệu nó có sánh được phương pháp RL hay không. Để giải quyết điều đó, Hugging Face phát hành [Zephyr 7B](https://huggingface.co/HuggingFaceH4/zephyr-7b-beta) — huấn luyện toàn bộ trên synthetic data và cho thấy cải thiện đáng kể từ DPO.
 
@@ -64,13 +64,12 @@ Các nhà nghiên cứu nhanh chóng phát hiện nhiều cách cải thiện DP
 | **KTO** (Kahneman–Tversky Optimization) | Mô hình hóa phản hồi "mong muốn" hay không, dựa trên lý thuyết quyết định | Khi không có paired preference data (chỉ có 👍/👎) |
 | **ORPO** (Odds Ratio Preference Optimization) | Tích hợp preference optimization vào SFT bằng odds ratio | Không cần reference model hay SFT riêng |
 | **APO** (Anchored Preference Optimization) | Regularize rõ ràng mức thay đổi likelihood cho chosen vs. rejected | Kiểm soát tốt hơn khi cần điều chỉnh tinh tế |
-
 > [!TIP]
 > May mắn thay, chúng ta có thể chuyển đổi giữa nhiều thuật toán chỉ với **một dòng code thay đổi** trong `DPOTrainer` của TRL!
 
 ## On-policy vs Off-policy DPO
 
-DPO gốc là phương pháp **off-policy**: train trên preference dataset cố định, thu thập trước. Điều này có nghĩa preference data có thể không phản ánh hành vi hiện tại của mô hình, dẫn đến distribution drift (trôi phân phối).
+DPO gốc là phương pháp **off-policy**: train trên preference dataset cố định, thu thập trước. Điều này có nghĩa preference data có thể không phản ánh hành vi hiện tại của mô hình, dẫn đến distribution drift.
 
 **Online DPO** khắc phục điều này bằng cách cho mô hình liên tục sinh phản hồi mới, thu thập preference label mới (từ reward model hoặc LLM grader), và tự cập nhật. Điều này giữ optimization on-policy và giảm drift giữa training data và hành vi hiện tại.
 

@@ -5,27 +5,27 @@ sidebar_label: 'La bàn Huấn luyện'
 
 # La bàn Huấn luyện: Tại sao → Cái gì → Như thế nào
 
-Lĩnh vực machine learning (học máy) có một mối quan hệ ám ảnh với tối ưu hóa. Chúng ta bị cuốn vào loss curve (đường cong mất mát), kiến trúc mô hình, và throughput (thông lượng); xét cho cùng, machine learning về cơ bản là tối ưu hóa hàm loss (hàm mất mát) của một mô hình. Tuy nhiên, trước khi lao vào các chi tiết kỹ thuật, có một câu hỏi cơ bản hơn thường không được đặt ra: **Liệu chúng ta có nên huấn luyện mô hình này không?**
+Machine learning có một mối quan hệ ám ảnh với tối ưu hóa. Chúng ta bị cuốn vào loss curve, kiến trúc mô hình, và throughput; xét cho cùng, machine learning về cơ bản là tối ưu hóa hàm loss của một mô hình. Tuy nhiên, trước khi lao vào các chi tiết kỹ thuật, có một câu hỏi cơ bản hơn thường không được đặt ra: **Liệu chúng ta có nên huấn luyện mô hình này không?**
 
-Như heatmap (bản đồ nhiệt) sau cho thấy, hệ sinh thái AI nguồn mở phát hành các mô hình đẳng cấp thế giới gần như hàng ngày: Qwen, Gemma, DeepSeek, Kimi, Llama 🪦, OLMo — danh sách ngày càng dài hơn mỗi tháng. Đây không chỉ là những nguyên mẫu nghiên cứu hay ví dụ đồ chơi: Chúng là các mô hình cấp sản xuất bao phủ một phạm vi rộng đáng kinh ngạc các trường hợp sử dụng, từ hiểu đa ngôn ngữ đến sinh mã và suy luận.
+Hệ sinh thái AI nguồn mở ngày nay phát hành các mô hình đẳng cấp thế giới gần như hàng ngày: Qwen, Gemma, DeepSeek, Kimi, Llama 🪦, OLMo — danh sách ngày càng dài hơn mỗi tháng. Đây không chỉ là những nguyên mẫu nghiên cứu hay ví dụ đồ chơi: đây là các mô hình cấp sản xuất bao phủ một phạm vi rộng đáng kinh ngạc, từ hiểu đa ngôn ngữ đến sinh code và suy luận.
 
 Điều này dẫn đến một điểm khó chịu: **Có thể bạn không cần huấn luyện mô hình của riêng mình.**
 
-Đây có vẻ là một cách kỳ lạ để bắt đầu một "hướng dẫn huấn luyện LLM." Nhưng nhiều dự án huấn luyện thất bại không phải vì siêu tham số tồi hay mã lỗi; chúng thất bại vì ai đó đã quyết định huấn luyện một mô hình mà họ không cần. Vì vậy, trước khi cam kết huấn luyện, bạn cần trả lời hai câu hỏi: **Tại sao bạn huấn luyện mô hình này? Bạn nên huấn luyện mô hình gì?** Nếu không có câu trả lời rõ ràng, bạn có thể lãng phí nhiều tháng tính toán và thời gian kỹ thuật để xây dựng thứ mà thế giới đã có, hoặc tệ hơn, thứ không ai cần.
+Đây có vẻ là một cách kỳ lạ để bắt đầu một "hướng dẫn huấn luyện LLM." Nhưng nhiều dự án huấn luyện thất bại không phải vì siêu tham số tồi hay code lỗi — mà vì ai đó đã quyết định huấn luyện một mô hình mà họ không cần. Vì vậy, trước khi cam kết huấn luyện, bạn cần trả lời hai câu hỏi: **Tại sao bạn huấn luyện mô hình này? Bạn nên huấn luyện mô hình gì?** Nếu không có câu trả lời rõ ràng, bạn có thể lãng phí nhiều tháng compute và thời gian kỹ thuật để xây dựng thứ mà thế giới đã có — hoặc tệ hơn, thứ không ai cần.
 
 > [!TIP]
 > 💡 **Mẹo**
-> Phần này khác với phần còn lại của hướng dẫn: ít về thí nghiệm và chi tiết kỹ thuật hơn, nhiều về lập kế hoạch chiến lược hơn. Nếu bạn đã suy nghĩ kỹ về "tại sao" và "cái gì", hãy nhảy sang phần [Ablation & Baseline](./ablation_baseline.md) để đi sâu vào kỹ thuật.
+> Phần này khác với phần còn lại của hướng dẫn: ít thí nghiệm và chi tiết kỹ thuật hơn, nhiều lập kế hoạch chiến lược hơn. Nếu bạn đã suy nghĩ kỹ về "tại sao" và "cái gì", hãy nhảy sang phần [Ablation & Baseline](./ablation_baseline.md) để đi sâu vào kỹ thuật.
 
 ---
 
 ## Tại sao: Câu Hỏi Không Ai Muốn Trả Lời
 
-Hãy thẳng thắn về những gì xảy ra trong thực tế. Ai đó (nếu may mắn) được truy cập vào một cụm GPU, có thể thông qua tài trợ nghiên cứu, có thể thông qua sức mạnh tính toán dư thừa của công ty, và quá trình suy nghĩ diễn ra đại khái như sau: *"Chúng ta có 100 H100 trong ba tháng. Hãy huấn luyện một mô hình!"* Kích thước mô hình được chọn tùy tiện, tập dữ liệu được tập hợp từ bất cứ thứ gì có sẵn. Huấn luyện bắt đầu. Và sáu tháng sau, sau khi đốt hết ngân sách tính toán và tinh thần nhóm, mô hình kết quả ngồi không sử dụng vì không ai từng hỏi *tại sao*.
+Hãy thẳng thắn về những gì xảy ra trong thực tế. Ai đó (nếu may mắn) được tiếp cận với một cụm GPU — có thể qua tài trợ nghiên cứu, có thể qua compute dư thừa của công ty — và quá trình suy nghĩ diễn ra đại khái như sau: *"Chúng ta có 100 H100 trong ba tháng. Hãy huấn luyện một mô hình!"* Kích thước mô hình được chọn tùy tiện, tập dữ liệu được gom từ bất cứ thứ gì có sẵn. Huấn luyện bắt đầu. Và sáu tháng sau, sau khi đốt hết ngân sách và tinh thần nhóm, mô hình kết quả nằm im không ai dùng vì không ai từng hỏi *tại sao*.
 
 ### Lưu đồ quyết định
 
-Lưu đồ sau hướng dẫn quá trình tư duy mà bạn nên đi qua trước khi bắt đầu một dự án pretraining (huấn luyện trước) lớn:
+Lưu đồ sau hướng dẫn quá trình tư duy mà bạn nên đi qua trước khi bắt đầu một dự án pretraining lớn:
 
 ```mermaid
 flowchart TD
@@ -57,7 +57,7 @@ flowchart TD
 
 > [!NOTE]
 > 📝 **Ghi chú**
-> "Tại sao" ở đây là về huấn luyện từ đầu. Chúng tôi không đề cập đến distillation (chưng cất) hay pruning (cắt tỉa) trong hướng dẫn này. Đây là những con đường hợp lệ đến mô hình hiệu quả nhưng đại diện cho quy trình làm việc khác. Xem bài báo [Minitron](https://arxiv.org/abs/2408.11796) của NVIDIA để tổng quan.
+> "Tại sao" ở đây là về huấn luyện từ đầu. Chúng tôi không đề cập đến distillation hay pruning trong hướng dẫn này. Đây là những con đường hợp lệ nhưng thuộc về quy trình làm việc khác. Xem bài báo [Minitron](https://arxiv.org/abs/2408.11796) của NVIDIA để tổng quan.
 
 ---
 
@@ -132,7 +132,7 @@ timeline
 
 ## Cái gì: Chuyển Đổi Mục Tiêu Thành Quyết Định
 
-Bây giờ bạn biết *tại sao* mình huấn luyện, **bạn nên huấn luyện cái gì?** "Cái gì" ở đây là loại mô hình (dense — dày đặc, mixture of experts — hỗn hợp chuyên gia, hybrid — lai, hay thứ gì mới), kích thước mô hình, chi tiết kiến trúc, và hỗn hợp dữ liệu. Khi đã xác định "tại sao," bạn có thể suy ra "cái gì":
+Bây giờ bạn biết *tại sao* mình huấn luyện, **bạn nên huấn luyện cái gì?** "Cái gì" ở đây là loại mô hình (dense, MoE, hybrid, hay thứ gì mới), kích thước, chi tiết kiến trúc, và data mixture. Khi đã xác định "tại sao", bạn có thể suy ra "cái gì":
 
 | Mục tiêu | → Quyết định |
 |-----------|-------------|
@@ -154,10 +154,10 @@ Ngoài các quyết định do trường hợp sử dụng chi phối, cũng có
 
 ## Siêu Năng Lực: Tốc Độ và Dữ Liệu
 
-Tất nhiên, có nhiều con đường đến Rome, nhưng chúng tôi nhận thấy điều luôn phân biệt các nhóm huấn luyện LLM thành công là **tốc độ lặp (iteration speed)**. Huấn luyện LLM thực sự là một lĩnh vực "học bằng thực hành": Bạn huấn luyện càng thường xuyên, nhóm của bạn càng giỏi hơn. Giữa nhóm huấn luyện một mô hình mỗi năm và nhóm huấn luyện một mỗi quý, nhóm sau sẽ tiến bộ nhanh hơn nhiều. Hãy nhìn vào đội ngũ Qwen và DeepSeek làm ví dụ.
+Tất nhiên, có nhiều con đường đến Rome, nhưng điều luôn phân biệt các nhóm huấn luyện LLM thành công là **tốc độ lặp**. Huấn luyện LLM thực sự là lĩnh vực "học bằng thực hành": bạn huấn luyện càng thường xuyên, nhóm càng giỏi hơn. Giữa nhóm train một mô hình mỗi năm và nhóm train một mỗi quý, nhóm sau sẽ tiến bộ nhanh hơn nhiều. Hãy nhìn vào đội ngũ Qwen và DeepSeek làm ví dụ.
 
-Bên cạnh tốc độ lặp, khía cạnh có ảnh hưởng lớn nhất đến huấn luyện LLM là **tuyển chọn dữ liệu (data curation)**. Có xu hướng tự nhiên lao vào các lựa chọn kiến trúc để cải thiện mô hình, nhưng các nhóm xuất sắc trong huấn luyện LLM là những nhóm **ám ảnh với dữ liệu chất lượng cao** hơn bất cứ thứ gì khác.
+Bên cạnh tốc độ lặp, khía cạnh có ảnh hưởng lớn nhất là **data curation**. Có xu hướng tự nhiên lao vào các lựa chọn kiến trúc để cải thiện mô hình, nhưng các nhóm xuất sắc trong huấn luyện LLM là những nhóm **ám ảnh với dữ liệu chất lượng cao** hơn bất cứ thứ gì khác.
 
-Một khía cạnh gắn liền với tốc độ lặp là **quy mô nhóm (team size)**. Cho các nhiệm vụ pretraining chính, bạn chỉ cần một số ít người được trang bị đủ compute để thực hiện. Để pretrain một mô hình như Llama 3 ngày nay, bạn có lẽ chỉ cần **hai hoặc ba người**. Khi bắt đầu mở rộng sang các hướng huấn luyện đa dạng hơn (đa phương thức, đa ngôn ngữ, post-training, v.v.), bạn sẽ cần thêm vài người để xuất sắc ở mỗi lĩnh vực.
+Một khía cạnh gắn liền với tốc độ lặp là **quy mô nhóm**. Với các nhiệm vụ pretraining chính, bạn chỉ cần một số ít người được trang bị đủ compute. Để pretrain một mô hình như Llama 3 ngày nay, có lẽ chỉ cần **hai hoặc ba người**. Khi mở rộng sang các hướng đa dạng hơn (đa phương thức, đa ngôn ngữ, post-training, v.v.), bạn sẽ cần thêm người để xuất sắc ở mỗi lĩnh vực.
 
-> **Tóm lại:** Bắt đầu với một nhóm nhỏ, được trang bị tốt và xây dựng một mô hình mới mỗi hai hoặc ba tháng — trong một khoảng thời gian ngắn, bạn sẽ leo lên đỉnh. Phần còn lại của hướng dẫn này sẽ tập trung vào các hoạt động kỹ thuật hàng ngày của nhóm này!
+> **Tóm lại:** Bắt đầu với một nhóm nhỏ được trang bị tốt, xây dựng mô hình mới mỗi hai hoặc ba tháng — và trong thời gian ngắn, bạn sẽ leo lên đỉnh. Phần còn lại của hướng dẫn này sẽ tập trung vào các hoạt động kỹ thuật hàng ngày của nhóm đó!

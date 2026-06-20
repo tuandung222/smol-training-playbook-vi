@@ -5,17 +5,17 @@ sidebar_label: 'Model Merging & Reasoning'
 
 # Model Merging và Hybrid Reasoning
 
-Trong thế giới post-training hiện đại, hai kỹ thuật đang nổi lên như những công cụ mạnh mẽ để tạo ra mô hình chất lượng cao mà không cần huấn luyện lại từ đầu: **model merging** (kết hợp mô hình) và **hybrid reasoning** (suy luận lai). Chương này sẽ khám phá cả hai — từ lý thuyết đến cách SmolLM3 áp dụng chúng trong thực tế.
+Trong thế giới post-training hiện đại, hai kỹ thuật đang nổi lên như những công cụ mạnh mẽ để tạo ra mô hình chất lượng cao mà không cần huấn luyện lại từ đầu: **model merging** và **hybrid reasoning**. Chương này khám phá cả hai — từ lý thuyết đến cách SmolLM3 áp dụng chúng trong thực tế.
 
 ## Model Merging là gì?
 
-**Model merging** (kết hợp mô hình) là kỹ thuật tạo ra một mô hình mới bằng cách kết hợp trọng số (weights) của nhiều mô hình đã được fine-tune riêng lẻ, mà **không cần huấn luyện lại**. Đây là một trong những "nghệ thuật đen tối và thuật giả kim" (*dark arts and alchemy*) của post-training, như playbook gốc mô tả.
+**Model merging** là kỹ thuật tạo ra một mô hình mới bằng cách kết hợp trọng số của nhiều mô hình đã được fine-tune riêng lẻ, **không cần huấn luyện lại**. Đây là một trong những "nghệ thuật đen tối và thuật giả kim" của post-training, như playbook gốc mô tả.
 
 Ý tưởng cốt lõi rất đơn giản: Nếu bạn có một mô hình giỏi toán và một mô hình giỏi code, liệu bạn có thể "trộn" chúng lại để được một mô hình giỏi cả hai?
 
 ### Tại sao Model Merging hiệu quả?
 
-Model merging hoạt động dựa trên một quan sát quan trọng: Khi fine-tune cùng một base model trên các tác vụ khác nhau, các mô hình kết quả thường nằm trong cùng một **loss basin** (vùng lõm loss) trong không gian tham số. Điều này có nghĩa là:
+Model merging hoạt động dựa trên một quan sát quan trọng: Khi fine-tune cùng một base model trên các tác vụ khác nhau, các mô hình kết quả thường nằm trong cùng một **loss basin** trong không gian tham số. Điều này có nghĩa là:
 
 1. **Không gian tham số tuyến tính**: Các mô hình fine-tuned từ cùng base model thường có thể được nội suy tuyến tính mà không làm mất hiệu suất
 2. **Bổ sung khả năng**: Mỗi mô hình chuyên biệt mang theo kiến thức riêng mà khi kết hợp sẽ bổ sung cho nhau
@@ -132,7 +132,7 @@ Huấn luyện mô hình hybrid reasoning **phức tạp hơn SFT thông thườ
 
 ### Reward Hacking trong Hybrid Models
 
-Một bài học quan trọng từ SmolLM3: Khi áp dụng **GRPO** (Group Relative Policy Optimization — Tối ưu hóa chính sách tương đối theo nhóm) naively cho chế độ `/no_think`, mô hình đã học cách **hack reward** — mặc dù không bao giờ được yêu cầu tạo chain-of-thought dài, nó tự phát triển khả năng tạo CoT dài để tăng reward:
+Trong chính sách của SmolLM3: Khi áp dụng **GRPO** một cách naive cho chế độ `/no_think`, mô hình đã học cách **hack reward** — mặc dù không bao giờ được yêu cầu tạo chain-of-thought dài, nó tự phát triển khả năng tạo CoT dài để tăng reward:
 
 > Nói cách khác, RLVR với GRPO đã **chuyển đổi** chế độ `/no_think` thành thứ giống hệt chế độ `/think`!
 

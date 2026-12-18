@@ -10,10 +10,10 @@ const config: Config = {
   favicon: 'img/logo.svg',
 
   url: 'https://tuandung222.github.io',
-  baseUrl: '/smol-vi/',
+  baseUrl: '/smol-training-playbook-vi/',
 
   organizationName: 'tuandung222',
-  projectName: 'smol-vi',
+  projectName: 'smol-training-playbook-vi',
 
   onBrokenLinks: 'throw',
   onBrokenMarkdownLinks: 'warn',
@@ -40,7 +40,7 @@ const config: Config = {
           sidebarPath: './sidebars.ts',
           remarkPlugins: [remarkMath],
           rehypePlugins: [rehypeKatex],
-          editUrl: 'https://github.com/tuandung222/smol-vi/tree/main/',
+          editUrl: 'https://github.com/tuandung222/smol-training-playbook-vi/tree/main/',
         },
         blog: false,
         theme: {
@@ -89,7 +89,7 @@ const config: Config = {
           label: 'Tài liệu',
         },
         {
-          href: 'https://github.com/tuandung222/smol-vi',
+          href: 'https://github.com/tuandung222/smol-training-playbook-vi',
           label: 'GitHub',
           position: 'right',
         },

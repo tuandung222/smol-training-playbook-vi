@@ -4,7 +4,7 @@
 
 ## 🌐 Xem trực tuyến
 
-👉 **[tuandung222.github.io/smol-vi](https://tuandung222.github.io/smol-vi/)**
+👉 **[tuandung222.github.io/smol-training-playbook-vi](https://tuandung222.github.io/smol-training-playbook-vi/)**
 
 ## 📖 Nội dung
 
